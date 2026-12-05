@@ -1690,12 +1690,14 @@ function check_use_item()
 	if useItem then
 		local time_offset = local_offset - os.time()
 		if useItemSlot == 'item' and (player.inventory[useItemName] or player.temporary[useItemName]) then
+			useItemID = player.inventory[useItemName].id
 			windower.chat.input('/item "'..useItemName..'" <me>')
 			add_tick_delay(2)
 			return true
 		elseif useItemSlot == 'set' then
 			local set_to_item_name = set_to_item(useItemName)
 			if item_equipped(set_to_item_name) then
+				useItemID = get_item_id_by_name(set_to_item_name)
 				if get_usable_item(set_to_item_name).usable then
 					windower.chat.input('/item "'..set_to_item_name..'" <me>')
 					add_tick_delay(2)
@@ -1716,6 +1718,7 @@ function check_use_item()
 				return false
 			end
 		elseif item_equipped(useItemName) then
+			useItemID = get_item_id_by_name(useItemName)
 			if get_usable_item(useItemName).usable then
 				windower.chat.input('/item "'..useItemName..'" <me>')
 				add_tick_delay(2)

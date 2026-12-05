@@ -262,6 +262,7 @@ function init_include()
 	trust_list = {}
 	useItem = false
 	useItemName = ''
+	useItemID = 0
 	useItemSlot = ''
 	utsusemi_cancel_delay = .5
 	weapons_pagelist = {}
@@ -1292,7 +1293,7 @@ function default_aftercast(spell, spellMap, eventArgs)
 				if state.DisplayMode.value then update_job_states()	end
 			end
 		elseif spell.action_type == 'Item' then
-			if useItem and (spell.english == useItemName or useItemSlot == 'set') then
+			if useItemID == spell.id then
 				useItem = false
 				if disabled_sets['UseItem'] then
 					internal_enable_set("UseItem")
@@ -1308,6 +1309,7 @@ function default_aftercast(spell, spellMap, eventArgs)
 				end
 				useItemName = ''
 				useItemSlot = ''
+				useItemID = 0
 			end
 		elseif is_nuke(spell, spellMap) then
 			if state.MagicBurstMode.value == 'Single' then state.MagicBurstMode:reset() end
