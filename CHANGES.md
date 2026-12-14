@@ -2,7 +2,7 @@
 
 This fork tracks [Selindrile/GearSwap](https://github.com/Selindrile/GearSwap) and adds a few fixes and opt-in features on top of it.
 
-**Compatibility:** all new features are off by default. With them off, the fork behaves like upstream apart from the two bug fixes below. No function, state, set or command from upstream is renamed or removed, so existing character and sidecar files work unchanged. Every change in the code is marked with a `Taink fork` comment.
+**Compatibility:** all new features are off by default. With them off, the fork behaves like upstream apart from the bug fixes below. No function, state, set or command from upstream is renamed or removed, so existing character and sidecar files work unchanged. Every change in the code is marked with a `Taink fork` comment.
 
 ## Bug fixes
 
@@ -10,6 +10,20 @@ This fork tracks [Selindrile/GearSwap](https://github.com/Selindrile/GearSwap) a
 |---|---|
 | `data/COR.lua` | A ranged attack with an empty range slot no longer sets `state.CombatWeapon` to `"empty"`. `job_precast` now only copies the range item into `CombatWeapon` when one is equipped. |
 | `data/RDM.lua` | The `MeleeBuff` auto-buff list now includes Aquaveil. The other melee lists already had it. |
+| `data/GEO.lua` | `gs c geo indi` with Entrust up no longer errors. It now targets your current target when that's a party member other than you. |
+| `data/SCH.lua` | `gs c elemental endskillchain` no longer errors. It checks the helix's own recast and closes with it. An unused undefined argument to `apply_grimoire_bonuses` is gone. |
+| `libs/Sel-Include.lua` | A gear file's `user_target_change` hook is now called. Before, the code called `user_job_target_change` a second time instead. |
+| `libs/Sel-Utility.lua` | A job-point spell you can't use yet now gives the "Abort: You don't have access to" message instead of a Lua error. |
+| `libs/Snaps-RngHelper.lua` | RngHelper checks ability recasts again, so it doesn't fire abilities that are on cooldown. |
+| `data/NIN.lua` | Mijin Gakure swaps to Nagi as intended. The Dusk kiting set adds to the kiting set instead of replacing it. |
+| `data/DRK.lua` | Nether Void gear is equipped for Dark Magic as intended. |
+| `libs/Sel-SelfCommands.lua` | Auto-stun no longer tries Violent Flourish when you aren't engaged. |
+| `data/DNC.lua` | `autostep_engaged_only` works. |
+| `data/BST.lua` | The Warrior-pet TP threshold for ready moves works: the pet's job comes from `pet_info`. A global `PetJob` still overrides it. `job_setup` creates a default `state.CorrelationMode`. |
+| `data/THF.lua` | `job_setup` creates a default `state.AmbushMode`. |
+| `data/RUN.lua` | `rune_count(rune)` works; it reads `buffactive`. |
+
+Most of these come from the audit in [BUGS.md](BUGS.md). The default states in BST and THF are only placeholders: a gear file's own definition wins, whether it's made before `job_setup` (`user_setup`) or after it (`user_job_setup`).
 
 ## Opt-in features
 

@@ -400,7 +400,7 @@ function job_self_command(commandArgs, eventArgs)
 				if state.Buff.Entrust then
 					if commandArgs[3] then
 						windower.chat.input('/ma "Indi-'..autoindi..'" '..commandArgs[3])
-					elseif player.target and not spell.target.type == 'SELF' and player.target.in_party then
+					elseif player.target and player.target.type ~= 'SELF' and player.target.in_party then -- Taink fork: was 'not spell.target.type == ...' (spell is nil here)
 						windower.chat.input('/ma "Indi-'..autoindi..'" <t>')
 					else
 						windower.chat.input('/ma "Indi-'..autoindi..'" '..autoentrustee)

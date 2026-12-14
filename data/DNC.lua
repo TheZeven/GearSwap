@@ -342,7 +342,7 @@ end
 function check_step()
 	if state.AutoStepMode.value == 'Off' or player.target.type ~= "MONSTER" or moving then
 		return false
-	elseif not in_combat or (not player.status == 'Engaged' and autostep_engaged_only) then
+	elseif not in_combat or (player.status ~= 'Engaged' and autostep_engaged_only) then -- Taink fork: was 'not x == y'
 		return false
 	end
 	

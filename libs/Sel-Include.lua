@@ -530,7 +530,7 @@ function target_change(new)
 	end
 	
 	if user_target_change then
-		if user_job_target_change(target) then return end
+		if user_target_change(target) then return end -- Taink fork: called user_job_target_change
 	end
 end
 

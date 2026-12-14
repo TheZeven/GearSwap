@@ -253,15 +253,9 @@ function weather_rune_match()
 end
 
 -- Get a count of the number of runes of a given type
+-- Taink fork: read the count from buffactive; rune_timers was never defined, so this errored.
 function rune_count(rune)
-	local count = 0
-	local current_time = os.time()
-	for _,entry in pairs(rune_timers) do
-		if entry.rune == rune and entry.expires > current_time then
-			count = count + 1
-		end
-	end
-	return count
+	return buffactive[rune] or 0
 end
 
 function job_tick()

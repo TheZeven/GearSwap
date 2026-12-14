@@ -81,7 +81,7 @@ function job_filtered_action(spell, eventArgs)
 end
 
 function job_precast(spell, spellMap, eventArgs)
-	if spell.english == 'Mijin Gakure' and windower.ffxi.get_ability_recasts()[0] < latency and not state.UnlockWeapons.value and not state.Weapons.value == 'None' then
+	if spell.english == 'Mijin Gakure' and windower.ffxi.get_ability_recasts()[0] < latency and not state.UnlockWeapons.value and state.Weapons.value ~= 'None' then -- Taink fork: was 'not x == y'
 		local mijinmain = standardize_set(sets.precast.JA['Mijin Gakure'].main)
 		local equippedweapons = standardize_set(sets.weapons[state.Weapons.value])
 
@@ -148,7 +148,7 @@ end
 -- Set eventArgs.handled to true if we don't want any automatic gear equipping to be done.
 function job_aftercast(spell, spellMap, eventArgs)
 	if spell.english == "Mijin Gakure" and item_available("Nagi") then
-		if not state.Weapons.value == 'None' then
+		if state.Weapons.value ~= 'None' then -- Taink fork: was 'not x == y'
 			internal_enable_set("Weapons")
 		end
 	elseif spell.interrupted then
@@ -196,7 +196,7 @@ end
 function job_customize_kiting_set(kitingSet)
 	if player.status == 'Idle' and moving and state.DefenseMode.value == 'None' and (state.IdleMode.value == 'Normal' or state.IdleMode.value == 'Sphere') then
 		if classes.DuskToDawn and sets.DuskKiting then
-		kitingSet = set_combine(idleSet, sets.DuskKiting)
+		kitingSet = set_combine(kitingSet, sets.DuskKiting) -- Taink fork: was idleSet (nil here)
 		end
 	end
 

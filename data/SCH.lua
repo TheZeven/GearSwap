@@ -193,7 +193,7 @@ end
 -- Run after the general midcast() is done.
 function job_post_midcast(spell, spellMap, eventArgs)
 	if spell.action_type == 'Magic' then
-		apply_grimoire_bonuses(spell, action, spellMap, eventArgs)
+		apply_grimoire_bonuses(spell, nil, spellMap, eventArgs) -- Taink fork: 'action' was an undefined global
 		if spell.skill == 'Enfeebling Magic' then
 			if (state.Buff['Light Arts'] or state.Buff['Addendum: White']) and sets.buff['Light Arts'] then
 				equip(sets.buff['Light Arts'])
@@ -590,14 +590,16 @@ function handle_job_elemental(command, target)
 			end
 		elseif command == 'endskillchain' then
 			local spell_recasts = windower.ffxi.get_spell_recasts()
-			local helix_id = get_spell_id_by_name(data.elements.helix_of[state.ElementalMode.value]..'helix')
+			-- Taink fork: this branch used second_spell_id/skillchain, which only exist in the wsskillchain branch.
+			local helix_name = data.elements.helix_of[state.ElementalMode.value]..'helix'
+			local helix_id = get_spell_id_by_name(helix_name)
 
-			if spell_recasts[second_spell_id] > (spell_latency + 6.3*60) then
-				add_to_chat(123,'Abort: ['..skillchain.second_spell..'] waiting on recast. ('..seconds_to_clock(spell_recasts[second_spell_id]/60)..')')
+			if spell_recasts[helix_id] > (spell_latency + 1.3*60) then
+				add_to_chat(123,'Abort: ['..helix_name..'] waiting on recast. ('..seconds_to_clock(spell_recasts[helix_id]/60)..')')
 			else
 				if not state.Buff['Immanence'] then windower.chat.input('/ja "Immanence" <me>') end
-				windower.chat.input:schedule(1.3,'/p {'..skillchain.skillchain..'} -'..player.target.name..'- MB: '..state.ElementalMode.value..' CLOSE!')
-				windower.chat.input:schedule(1.3,'/ma "'..data.elements.helix_of[state.ElementalMode.value]..'helix" '..target)
+				windower.chat.input:schedule(1.3,'/p Skillchain -'..player.target.name..'- MB: '..state.ElementalMode.value..' CLOSE!')
+				windower.chat.input:schedule(1.3,'/ma "'..helix_name..'" '..target)
 			end
 		end
 		return true

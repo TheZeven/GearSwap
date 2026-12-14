@@ -195,7 +195,7 @@ end
 
 function job_post_midcast(spell, spellMap, eventArgs)
 	if spell.skill == 'Dark Magic' then
-		if state.Buff['Nether Void'] and sets.buff['Nether Void'] and (not spell.english == 'Dread Spikes' and wants_dark_seal:contains(spell.english)) then
+		if state.Buff['Nether Void'] and sets.buff['Nether Void'] and (spell.english ~= 'Dread Spikes' and wants_dark_seal:contains(spell.english)) then -- Taink fork: was 'not x == y'
 			equip(sets.buff['Nether Void'])
 		end
 		if state.Buff['Dark Seal'] and sets.buff['Dark Seal'] and wants_dark_seal:contains(spell.english)  then

@@ -58,6 +58,9 @@ end
 
 function job_setup()
 
+	-- Taink fork: default for gear files that don't define it; a gear file's own definition (in any setup hook) wins.
+	state.CorrelationMode = state.CorrelationMode or M{['description']='Correlation Mode', 'Neutral','Favorable'}
+
 	state.Buff['Killer Instinct'] = buffactive['Killer Instinct'] or false
 	state.Buff["Unleash"] = buffactive["Unleash"] or false
 
@@ -454,7 +457,9 @@ function job_post_aftercast(spell, spellMap, eventArgs)
 
 		-- If Pet TP, before bonuses, is less than a certain value then equip Nukumi Manoplas +1
 		if tp_based_ready_moves:contains(spell.english) then
-			if pet.tp < 1900 or (PetJob ~= 'Warrior' and pet.tp < 2400) then
+			-- Taink fork: PetJob was never set; read the pet's job from pet_info (last field), a global PetJob still wins.
+			local pet_job = PetJob or (pet.name and pet_info[pet.name] and pet_info[pet.name]:match(',%s*([^,]+)$'))
+			if pet.tp < 1900 or (pet_job ~= 'Warrior' and pet.tp < 2400) then
 				currentSet = set_combine(currentSet, sets.midcast.Pet.TPBonus)
 			end
 		end

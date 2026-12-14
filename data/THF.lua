@@ -65,6 +65,9 @@ end
 -- Setup vars that are user-independent.  state.Buff vars initialized here will automatically be tracked.
 function job_setup()
 
+	-- Taink fork: default for gear files that don't define it; a gear file's own definition (in any setup hook) wins.
+	state.AmbushMode = state.AmbushMode or M(false, 'Ambush Mode')
+
 	state.Buff['Sneak Attack'] = buffactive['Sneak Attack'] or false
 	state.Buff['Trick Attack'] = buffactive['Trick Attack'] or false
 	state.Buff['Feint'] = buffactive['Feint'] or false

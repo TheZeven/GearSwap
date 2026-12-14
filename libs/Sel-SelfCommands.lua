@@ -216,7 +216,7 @@ function do_stun(target)
 			windower.chat.input('/pet "Shock Squall" '..target) return true
 		elseif silent_can_ability('Blade Bash') and abil_recasts[137] < latency then
 			windower.chat.input('/ja "Blade Bash" '..target) return true
-		elseif not player.status == 'Engaged' then
+		elseif player.status ~= 'Engaged' then -- Taink fork: was 'not x == y'
 		elseif (player.main_job == 'DNC' or player.sub_job == 'DNC') and has_finishing_moves() > 0 and abil_recasts[221] < latency then
 			windower.chat.input('/ja "Violent Flourish" '..target) return true
 		end
