@@ -145,3 +145,22 @@ Taink's and Aishteru's THF and BST files do define them, so this doesn't affect 
 ## Fix plan
 
 Every fix above is a few lines, changes no names, and keeps the fork compatible. Items 1–9 are clear-cut. Items 2 and 10 need a small design choice (noted in each), and 12 adds defaults that your gear file can still override.
+
+## Security review (2026-12-14)
+
+**Scope:** every `libs/` and `data/` file in this fork, checked for:
+- file, process and code-loading calls (`io`, `os.execute`, `loadstring`, `dofile`);
+- every Windower event hook (33);
+- every place text could reach `send_command` or `windower.chat.input`;
+- packet reads, writes and injections.
+
+**Result:** no vulnerability found. Nothing reads, writes or runs outside files. No chat from other players reaches a command: the only text listener (`libs/Sel-Stahp.lua`, `incoming text`) acts only on Abyssea "The fiend…" system messages. Commands are built from your gear files, game resources and game-assigned names, and other players can't put `;` or `"` into those.
+
+Notes, all opt-in or harmless:
+
+| # | Where | Note |
+|---|---|---|
+| S1 | `libs/Sel-Utility.lua` (`state.Uninterruptible` = `Full`) | Rewrites your outgoing position packets while casting. Off by default (`Delay`). Not exploitable, but packet editing is the kind of thing that carries terms-of-service risk. |
+| S2 | `libs/Sel-Stahp.lua` (`AutoAcceptRaiseMode`, `AutoEngageMode`) | Injects packets to accept any raise offered to you, or to engage a monster that hits you. Both are off by default. A raise is accepted whoever cast it. |
+| S3 | `libs/Sel-Include.lua:399` | On Asura, blocks your own tells to Selindrile's character that mention third-party tools. It only reads your outgoing tells to that one name and sends nothing anywhere. |
+| S4 | `libs/organizer-lib.lua:117` | Writes a Lua file that the Organizer addon then loads. The writer (`table.tovstring` in Windower's `libs/logger.lua`) escapes `"` but not `\` or newlines. The data is your own item names and augments from game resources, so it isn't exploitable, and the code is Windower's, not this fork's. |

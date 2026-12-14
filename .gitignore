@@ -33,3 +33,5 @@ libs/closetCleaner.lua
 Rename.bat
 Modes.lua
 organizer-lib.lua
+# Local backups and archived files (any folder named archive)
+archive/
