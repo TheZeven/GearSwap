@@ -2299,6 +2299,27 @@ function build_internal_disable()
 	end
 end
 
+-- Taink fork: weapon strip helper (state.StripWeaponsOnSwap, also used by COR's Rostam Roll).
+-- Takes off main and sub, then re-equips the current weapon set after weapon_swap_delay seconds.
+-- Changing an off-hand into the main hand (or the reverse) in one swap can fail; stripping first avoids it.
+weapon_swap_delay = weapon_swap_delay or 1.5
+weapon_swap_token = 0
+
+function strip_then_equip_weapons()
+	weapon_swap_token = weapon_swap_token + 1
+	internal_disable_set({main=empty, sub=empty}, "Weapons")
+	send_command('wait '..weapon_swap_delay..'; gs c reequipweapons '..weapon_swap_token)
+end
+
+-- Strip only when main or sub actually changes, so a ranged-only change keeps your TP.
+function check_strip_weapons(oldValue)
+	local new = sets.weapons[state.Weapons.value]
+	local old = sets.weapons[oldValue]
+	if state.Weapons.value == 'None' or state.UnlockWeapons.value or not new then return end
+	if old and old.main == new.main and old.sub == new.sub then return end
+	strip_then_equip_weapons()
+end
+
 function internal_enable_set(priority)
 	if priority == "Weapons" then
 		check_internal_weapons = true

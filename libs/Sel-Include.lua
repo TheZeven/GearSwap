@@ -165,9 +165,11 @@ function init_include()
 	state.RefineWaltz			= M(true, 'RefineWaltz')
 	state.RngHelper				= M(false, 'RngHelper')
 	state.RngHelperQuickDraw	= M(false, 'RngHelperQuickDraw')
+	state.RngHelperSkipRolls	= M(false, 'RngHelper Skip Rolls')		-- Taink fork: let roll actions bypass RngHelper's queue.
 	state.SelectNPCTargets		= M(false, 'Select NPC Targets')
 	state.SelfWarp2Block		= M(true, 'Block Warp2 on Self')
 	state.SkipProcWeapons		= M(false, 'Skip Proc Weapons')
+	state.StripWeaponsOnSwap	= M(false, 'Strip Weapons On Swap')	-- Taink fork: take off main/sub before a new weapon set.
 	state.UnlockWeapons			= M(false, 'Unlock Weapons')
 	state.UseCustomTimers		= M(true, 'Use Custom Timers')
 	state.WakeUpWeapons			= M(false, 'Wake Up Weapons')
@@ -2426,6 +2428,10 @@ function state_change(stateField, newValue, oldValue)
 		end
 
 		set_autows(newValue)
+
+		if state.StripWeaponsOnSwap.value then
+			check_strip_weapons(oldValue)
+		end
 
 		if weapons_pagelist[newValue] then
 			set_macro_page(weapons_pagelist[newValue][1], weapons_pagelist[newValue][2])

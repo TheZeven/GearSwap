@@ -72,6 +72,14 @@ function job_setup()
 
 	-- Whether to use Luzaf's Ring
 	state.LuzafRing = M(true, "Luzaf's Ring")
+	-- Taink fork: Rostam Roll (off by default). Phantom Roll / Double-Up put gear.RostamRollMain in the main
+	-- hand (Rostam Path C: Phantom Roll +8, main hand only), then your weapon set goes back on
+	-- rostam_roll_return_delay seconds after the last roll action. Swapping the main hand costs TP.
+	-- If your off-hand is the roll weapon, the off-hand becomes gear.RostamRollOffhand (default: empty).
+	state.RostamRoll = M(false, 'Rostam Roll')
+	gear.RostamRollMain = gear.RostamRollMain or "Rostam"
+	rostam_roll_return_delay = rostam_roll_return_delay or 4
+	rostam_rolling = false
 	-- Whether a warning has been given for low ammo
 	
 	autows = 'Leaden Salute'
@@ -115,7 +123,9 @@ end
 
 function job_precast(spell, spellMap, eventArgs)
 	if spell.action_type == 'Ranged Attack' then
-		state.CombatWeapon:set(player.equipment.range)
+		if player.equipment.range and player.equipment.range ~= 'empty' then
+			state.CombatWeapon:set(player.equipment.range)
+		end
 	-- Check that proper ammo is available if we're using ranged attacks or similar.
 	elseif spell.type == 'CorsairShot' then
 		if not player.inventory['Trump Card'] and player.satchel['Trump Card'] then
@@ -129,6 +139,30 @@ function job_precast(spell, spellMap, eventArgs)
 	if uses_ammo(spell) then
 		do_ammo_checks(spell, spellMap, eventArgs)
 	end
+
+	if not eventArgs.cancel then
+		rostam_roll_precast(spell)
+	end
+end
+
+-- Taink fork: Rostam Roll helpers.
+function is_rostam_roll_action(spell)
+	return spell.type == 'CorsairRoll' or spell.english == 'Double-Up'
+end
+
+function rostam_roll_precast(spell)
+	if not (state.RostamRoll.value and is_rostam_roll_action(spell)) then return end
+	if state.Weapons.value == 'None' or state.UnlockWeapons.value then return end
+	local cur = sets.weapons[state.Weapons.value]
+	if not cur or cur.main == gear.RostamRollMain then return end
+
+	local roll_set = set_combine(cur, {main=gear.RostamRollMain})
+	if cur.sub == gear.RostamRollMain then
+		roll_set.sub = gear.RostamRollOffhand or empty
+	end
+	weapon_swap_token = weapon_swap_token + 1 -- cancels any pending weapon return
+	rostam_rolling = true
+	internal_disable_set(roll_set, "Weapons")
 end
 
 function job_post_midcast(spell, spellMap, eventArgs)
@@ -150,6 +184,16 @@ function job_post_midcast(spell, spellMap, eventArgs)
 end
 
 function job_self_command(commandArgs, eventArgs)
+	if commandArgs[1]:lower() == 'rostamreturn' then
+		if tonumber(commandArgs[2]) == weapon_swap_token then
+			rostam_rolling = false
+			strip_then_equip_weapons()
+		else
+			eventArgs.handled = true
+		end
+		return
+	end
+
 	if commandArgs[1]:lower() == 'elemental' and commandArgs[2]:lower() == 'quickdraw' then
 		windower.chat.input('/ja "'..data.elements.quickdraw_of[state.ElementalMode.Value]..' Shot" <t>')
 		eventArgs.handled = true			
@@ -162,6 +206,11 @@ end
 
 -- Set eventArgs.handled to true if we don't want any automatic gear equipping to be done.
 function job_aftercast(spell, spellMap, eventArgs)
+	if rostam_rolling and is_rostam_roll_action(spell) then
+		weapon_swap_token = weapon_swap_token + 1
+		send_command('wait '..rostam_roll_return_delay..'; gs c rostamreturn '..weapon_swap_token)
+	end
+
 	if spell.type == 'CorsairRoll' and not spell.interrupted then
 		if not state.RollMode.value:endswith('Lock') then
 			state.RollMode:reset()

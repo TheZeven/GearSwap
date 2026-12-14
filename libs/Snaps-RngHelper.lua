@@ -356,7 +356,14 @@ local function add_spell_to_queue(spell)
     })
 end
 
+-- Taink fork: with state.RngHelperSkipRolls on, rolls and roll follow-ups skip the queue. Otherwise
+-- RngHelper cancels them and fires them on your next /ra, when Double-Up etc. are stale or on recast.
+rnghelper_roll_actions = S{'Double-Up', 'Snake Eye', 'Fold', 'Crooked Cards', 'Random Deal', 'Wild Card', 'Cutting Cards'}
+
 function check_rnghelper(spell, spellMap, eventArgs)
+	if state.RngHelperSkipRolls and state.RngHelperSkipRolls.value and (spell.type == 'CorsairRoll' or rnghelper_roll_actions:contains(spell.english)) then
+		return false
+	end
     if (not enabled) or (pending and pending.prefix == spell.prefix and pending.english == spell.english and pending.target == spell.target.id) then
 		return false
     else

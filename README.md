@@ -1,3 +1,7 @@
+**This is a fork of [Selindrile/GearSwap](https://github.com/Selindrile/GearSwap)** with a few bug fixes and opt-in features. See [CHANGES.md](CHANGES.md) for the full list. It stays compatible with upstream. Please report problems with this fork here, not to Selindrile.
+
+---
+
 PLEASE DO NOT MESSAGE ME ABOUT ANYTHING THIRD PARTY IN GAME
 
 PLEASE DO NOT MESSAGE ME ABOUT ANYTHING THIRD PARTY IN GAME

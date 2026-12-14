@@ -551,6 +551,15 @@ function handle_weapons(cmdParams)
 	end
 end
 
+-- Taink fork: second half of strip_then_equip_weapons(). Ignored if a newer swap is pending.
+function handle_reequipweapons(cmdParams, eventArgs)
+	if tonumber(cmdParams[1]) == weapon_swap_token then
+		equip_weaponset()
+	else
+		eventArgs.handled = true
+	end
+end
+
 function equip_weaponset()
 	check_internal_weapons = false
 
