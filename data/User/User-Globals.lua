@@ -2,6 +2,9 @@
 latency = .25
 --If this is set to true it will prevent you from casting shadows when you have more up than that spell would generate.
 conserveshadows = false
+--Taink fork: set this to true to unbind every key GearSwap bound when the job file unloads (job change, gs reload),
+--so one job's binds don't carry over to the next. "gs c binds" lists the keys bound by the current file.
+--unbind_on_unload = true
 --Display related settings.
 
 --Options for automation.

@@ -70,6 +70,27 @@
 -------------------------------------------------------------------------------------------------------------------
 
 function init_include()
+	-- Taink fork: record every key bound through send_command so file_unload can unbind it.
+	-- Windower has no API to read the bind table, so the only way to know is to watch binds as they are sent.
+	if not tracked_binds then
+		tracked_binds = {}
+		local raw_send_command = send_command
+		send_command = function(command)
+			if type(command) == 'string' then
+				local verb, key = command:match('^%s*@?%s*(%a+)%s+(%S+)')
+				if verb then
+					verb = verb:lower()
+					if verb == 'bind' then
+						tracked_binds[key:lower()] = command
+					elseif verb == 'unbind' then
+						tracked_binds[key:lower()] = nil
+					end
+				end
+			end
+			return raw_send_command(command)
+		end
+	end
+
 	extdata = require('extdata')
 	require('queues')
 	res = gearswap.res
@@ -651,6 +672,7 @@ if not file_unload then
 		end
 		
 		global_unload()
+		if unbind_on_unload then unbind_tracked_keys() end -- Taink fork: opt-in, set unbind_on_unload = true in a Globals file
 	end
 end
 
@@ -672,6 +694,34 @@ end
 function global_unload()
 	if clear_job_states then
 		clear_job_states()
+	end
+end
+
+-- Taink fork: unbind every key this file bound (see init_include), so binds don't carry over to the next job.
+-- A key bound outside GearSwap (e.g. init.txt) and then re-bound here ends up unbound, not restored.
+function unbind_tracked_keys()
+	if not tracked_binds then return end
+	local keys = {}
+	for key in pairs(tracked_binds) do
+		keys[#keys+1] = key
+	end
+	tracked_binds = {}
+	for _, key in ipairs(keys) do
+		send_command('unbind '..key)
+	end
+end
+
+-- Taink fork: "gs c binds" lists the keys this file has bound.
+function handle_binds()
+	local keys = {}
+	for key in pairs(tracked_binds or {}) do
+		keys[#keys+1] = key
+	end
+	table.sort(keys)
+	windower.add_to_chat(122, 'GearSwap binds ('..#keys..'):')
+	for _, key in ipairs(keys) do
+		local cmd = tracked_binds[key]:gsub('^%s*@?%s*%a+%s+%S+%s*', '')
+		windower.add_to_chat(122, '  '..key..'  ->  '..cmd)
 	end
 end
 

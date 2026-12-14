@@ -72,6 +72,22 @@ gear.RostamRollOffhand = "Blurred Knife"
 rostam_roll_return_delay = 4
 ```
 
+### Unbind keys on unload: `unbind_on_unload`
+
+*Files: `libs/Sel-Include.lua`, `data/User/User-Globals.lua` (commented-out example)*
+
+Windower's Lua API can't read the bind table, so before this a job's binds stayed active after a job change unless the next job bound the same key. The fork now records every `bind` sent through `send_command` (and forgets keys sent to `unbind`). With `unbind_on_unload = true` in a Globals file, `file_unload` unbinds all of them, so each job starts with only its own binds plus the Globals ones, which are bound again on load.
+
+```lua
+unbind_on_unload = true   -- in <Name>-Globals.lua or User-Globals.lua
+```
+
+`gs c binds` lists the keys the current file has bound and what each one runs. It works whether the option is on or off.
+
+Limits: only binds made through the gear environment's `send_command` are recorded; `windower.send_command('bind ...')` is not. A key bound outside GearSwap (for example in init.txt) and then bound again by a gear file ends up unbound rather than restored, because there's no way to read its old command.
+
+New: `unbind_tracked_keys()`, `handle_binds()` and the `tracked_binds` table.
+
 ## Keeping up to date with upstream
 
 ```
